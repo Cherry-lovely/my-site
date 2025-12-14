@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>🎄 圣诞弹窗祝福（雪花/彩带/音效）</title>
+  <style>
+    :root{
+      --bg1:#0b1026; --bg2:#1a2a6c;
+      --card: rgba(255,255,255,.12);
+      --border: rgba(255,255,255,.18);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --shadow: 0 24px 80px rgba(0,0,0,.35);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family: system-ui, -apple-system, "PingFang SC","Microsoft YaHei",sans-serif;
+      background:
+        radial-gradient(1100px 700px at 20% 10%, #1d3b8a 0%, transparent 55%),
+        radial-gradient(900px 600px at 80% 15%, #7b2ff7 0%, transparent 50%),
+        radial-gradient(900px 700px at 40% 85%, #0f9b8e 0%, transparent 45%),
+        linear-gradient(120deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+    #snow{
+      position:fixed; inset:0;
+      width:100vw; height:100vh;
+      pointer-events:none;
+      opacity:.9;
+    }
+    .wrap{
+      position:relative;
+      display:grid; place-items:center;
+      min-height:100vh; padding:28px;
+      z-index:1;
+    }
+    .panel{
+      width:min(760px, 94vw);
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding:22px;
+    }
+    h1{
+      margin:0 0 6px;
+      font-size: clamp(20px, 2.7vw, 30px);
+      letter-spacing:.4px;
+    }
+    .sub{ color:var(--muted); line-height:1.6; margin:0 0 14px; }
+
+    .row{
+      display:flex; flex-wrap:wrap; gap:10px;
+      align-items:center; margin-top:12px;
+    }
+    button{
+      padding:10px 14px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.10);
+      color: var(--text);
+      cursor:pointer;
+      transition: transform .08s ease, background .15s ease;
+      box-shadow: 0 10px 26px rgba(0,0,0,.20);
+    }
+    button:hover{ background: rgba(255,255,255,.14); }
+    button:active{ transform: translateY(1px); }
+
+    .toggles{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap:10px;
+    }
+    .toggle{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.16);
+    }
+    .toggle input{ width:18px; height:18px; }
+    .hint{ margin-top:10px; color:var(--muted); font-size:13px; }
+
+    dialog{
+      border:0;
+      padding:0;
+      background: transparent;
+      width:min(560px, 92vw);
+    }
+    dialog::backdrop{
+      background: rgba(0,0,0,.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .modal{
+      background: rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.22);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 16px 16px 14px;
+      transform: translateY(10px) scale(.98);
+      opacity: 0;
+      animation: pop .28s cubic-bezier(.2,.9,.2,1) forwards;
+      position:relative;
+      overflow:hidden;
+    }
+    @keyframes pop{
+      to{ transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal::before{
+      content:"";
+      position:absolute; inset:-40% -40%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), transparent 55%),
+                  radial-gradient(circle at 80% 40%, rgba(255,255,255,.18), transparent 60%);
+      opacity:.55;
+      transform: rotate(10deg);
+      pointer-events:none;
+    }
+    .modal > *{ position:relative; z-index:1; }
+
+    .top{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.18);
+      font-weight:600;
+    }
+    .closeX{
+      border-radius: 14px;
+      padding:8px 10px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:none;
+    }
+    .msg{
+      margin:12px 0 10px;
+      font-size: 16px;
+      line-height:1.8;
+      color: rgba(255,255,255,.95);
+      white-space: pre-wrap;
+    }
+    .meta{
+      display:flex; gap:10px; flex-wrap:wrap;
+      color: rgba(255,255,255,.75);
+      font-size: 12.5px;
+    }
+    .meta span{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .modal{ animation:none; transform:none; opacity:1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <div class="wrap">
+    <div class="panel">
+      <h1>🎄 圣诞祝福弹窗（更柔和：雪花 / 彩带 / 音效）</h1>
+      <p class="sub">点击“开始”后会不断弹出祝福弹窗；你可以暂停/继续/停止，并随时关掉雪花、彩带或音效。</p>
+
+      <div class="row">
+        <button id="start">开始</button>
+        <button id="pause">暂停</button>
+        <button id="resume">继续</button>
+        <button id="stop">停止</button>
+        <button id="popOnce">来一条</button>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle"><input id="tSnow" type="checkbox" checked> ❄️ 雪花飘落</label>
+        <label class="toggle"><input id="tConfetti" type="checkbox" checked> 🎉 彩带纸屑</label>
+        <label class="toggle"><input id="tSound" type="checkbox" checked> 🔔 音效</label>
+      </div>
+
+      <div class="hint">
+        想更“疯狂”：把 JS 里的 <b>intervalMs</b> 调小；想更温柔：调大。每次弹窗会自动淡出关闭。
+      </div>
+    </div>
+  </div>
+
+  <dialog id="dlg">
+    <div class="modal" role="document" aria-label="圣诞祝福弹窗">
+      <div class="top">
+        <div class="badge">🎅 Merry Christmas!</div>
+        <button class="closeX" id="closeX" aria-label="关闭">✕</button>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="meta">
+        <span id="metaCount">#1</span>
+        <span id="metaTime">⏰ --:--:--</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 彩带库：canvas-confetti（CDN） -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    /***********************
+     * 祝福语库
+     ***********************/
+    const wishes = [
+      "愿你的圣诞像热可可一样温暖，像雪花一样浪漫。✨",
+      "叮叮当～好运正在派送中，签收快乐请查收！🎁",
+      "愿你今年的礼物，是更好的自己。🌟",
+      "圣诞快乐！愿你被温柔包围，被好运追着跑。🎄",
+      "愿你平安喜乐，万事胜意，烦恼通通清零～🥳",
+      "愿你眼里有光，心里有糖，生活处处有惊喜。🍬",
+      "愿你的每一次努力，都在这个冬天开花结果。❄️",
+      "今晚的星光送给你：愿你所求皆如愿。⭐",
+      "Merry Christmas！把不开心交给雪，把快乐留给你。☃️",
+      "愿你在这个冬天，遇见最暖的事与人。🧡"
+    ];
+
+    /***********************
+     * 弹窗逻辑（<dialog>）
+     ***********************/
+    const dlg = document.getElementById("dlg");
+    const msgEl = document.getElementById("msg");
+    const metaCount = document.getElementById("metaCount");
+    const metaTime = document.getElementById("metaTime");
+
+    let timerId = null;
+    let count = 0;
+
+    // 速度设置
+    let intervalMs = 2600;   // 弹窗间隔
+    let autoCloseMs = 1900;  // 自动关闭（更柔和：不会一直挡住）
+
+    const tSnow = document.getElementById("tSnow");
+    const tConfetti = document.getElementById("tConfetti");
+    const tSound = document.getElementById("tSound");
+
+    function randWish(){
+      return wishes[Math.floor(Math.random() * wishes.length)];
+    }
+    function nowStr(){
+      const d = new Date();
+      return d.toLocaleTimeString();
+    }
+
+    function confettiBurst(){
+      if (!window.confetti) return;
+      // 两段式：更像“彩带炸开”
+      window.confetti({
+        particleCount: 120,
+        spread: 70,
+        origin: { y: 0.25 }
+      });
+      window.confetti({
+        particleCount: 80,
+        spread: 110,
+        decay: 0.92,
+        scalar: 0.9,
+        origin: { y: 0.35 }
+      });
+    }
+
+    /***********************
+     * 音效：Web Audio 合成铃声
+     ***********************/
+    let audioCtx = null;
+    function ensureAudio(){
+      if (!audioCtx){
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      // 某些浏览器需要用户手势后 resume
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(()=>{});
+      return audioCtx;
+    }
+
+    function playBell(){
+      if (!tSound.checked) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+
+      // 简单“叮铃”音色：多个振荡器叠加 + 包络
+      const freqs = [988, 1319, 1760]; // 近似 B5, E6, A6
+      const now = ctx.currentTime;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(0.35, now + 0.01);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      master.connect(ctx.destination);
+
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        osc.type = i === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.25 / (i+1), now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+        osc.connect(g);
+        g.connect(master);
+
+        osc.start(now);
+        osc.stop(now + 0.95);
+      });
+    }
+
+    function popOne(){
+      if (dlg.open) return;
+
+      count++;
+      msgEl.textContent = randWish();
+      metaCount.textContent = "#" + count;
+      metaTime.textContent = "⏰ " + nowStr();
+
+      // 打开弹窗（更像弹窗的模态层）
+      dlg.showModal();
+
+      if (tConfetti.checked) confettiBurst();
+      playBell();
+
+      // 自动关闭：更柔和
+      setTimeout(() => {
+        if (dlg.open) dlg.close();
+      }, autoCloseMs);
+    }
+
+    function startLoop(){
+      if (timerId) return;
+      // 先弹一个
+      popOne();
+      timerId = setInterval(popOne, intervalMs);
+    }
+    function pauseLoop(){
+      if (!timerId) return;
+      clearInterval(timerId);
+      timerId = null;
+    }
+    function stopAll(){
+      pauseLoop();
+      if (dlg.open) dlg.close();
+    }
+
+    document.getElementById("start").addEventListener("click", startLoop);
+    document.getElementById("pause").addEventListener("click", pauseLoop);
+    document.getElementById("resume").addEventListener("click", startLoop);
+    document.getElementById("stop").addEventListener("click", stopAll);
+    document.getElementById("popOnce").addEventListener("click", popOne);
+    document.getElementById("closeX").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => {
+      // 点到背景（backdrop）关闭
+      const rect = dlg.getBoundingClientRect();
+      const inDialog = (
+        e.clientX >= rect.left && e.clientX <= rect.right &&
+        e.clientY >= rect.top && e.clientY <= rect.bottom
+      );
+      if (!inDialog) dlg.close();
+    });
+
+    /***********************
+     * 雪花：Canvas + requestAnimationFrame
+     ***********************/
+    const canvas = document.getElementById("snow");
+    const ctx2d = canvas.getContext("2d");
+    let W = 0, H = 0;
+
+    function resize(){
+      W = canvas.width = Math.floor(window.innerWidth * devicePixelRatio);
+      H = canvas.height = Math.floor(window.innerHeight * devicePixelRatio);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx2d.setTransform(1,0,0,1,0,0);
+      ctx2d.scale(devicePixelRatio, devicePixelRatio);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const flakes = [];
+    const FLAKE_COUNT = 140;
+
+    function resetFlake(f, fromTop=false){
+      f.x = Math.random() * window.innerWidth;
+      f.y = fromTop ? -Math.random() * window.innerHeight : Math.random() * window.innerHeight;
+      f.r = 0.8 + Math.random() * 2.6;
+      f.vy = 18 + Math.random() * 55;   // px/s
+      f.vx = -10 + Math.random() * 20;  // drift px/s
+      f.phase = Math.random() * Math.PI * 2;
+    }
+
+    for (let i=0;i<FLAKE_COUNT;i++){
+      const f = {};
+      resetFlake(f);
+      flakes.push(f);
+    }
+
+    let lastTs = null;
+    function snowLoop(ts){
+      if (!tSnow.checked){
+        // 关闭雪花就清屏并继续保持循环（避免切换卡顿）
+        ctx2d.clearRect(0,0,window.innerWidth,window.innerHeight);
+        lastTs = ts;
+        requestAnimationFrame(snowLoop);
+        return;
+      }
+
+      if (lastTs == null) lastTs = ts;
+      const dt = Math.min(0.033, (ts - lastTs) / 1000); // 秒
+      lastTs = ts;
+
+      ctx2d.clearRect(0,0,window.innerWidth,window.innerHeight);
+
+      ctx2d.beginPath();
+      for (const f of flakes){
+        // 轻微左右摇摆：更自然
+        f.phase += dt * 1.2;
+        f.x += (f.vx + Math.sin(f.phase)*10) * dt;
+        f.y += f.vy * dt;
+
+        if (f.y > window.innerHeight + 10) resetFlake(f, true);
+        if (f.x < -20) f.x = window.innerWidth + 20;
+        if (f.x > window.innerWidth + 20) f.x = -20;
+
+        ctx2d.moveTo(f.x, f.y);
+        ctx2d.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      }
+      ctx2d.fillStyle = "rgba(255,255,255,.85)";
+      ctx2d.fill();
+
+      requestAnimationFrame(snowLoop);
+    }
+    requestAnimationFrame(snowLoop);
+
+    /***********************
+     * 可选：页面打开就自动开始
+     * 如果你不想自动开始，把下一行注释掉
+     ***********************/
+    // startLoop();
+  </script>
+</body>
+</html>
